@@ -1,0 +1,13 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>账号 · 暗页</title><link rel="stylesheet" href="/read.css">
+<header><div class="brand"><b>暗页</b></div><a href="/">返回故事集</a></header>
+<main id="auth">
+<div class="mast"><h1>登录暗页</h1></div>
+<form id="login">
+<label>账号<input id="user" autocomplete="username" required maxlength="24" placeholder="输入账号"></label>
+<label>密码<input type="password" autocomplete="current-password" required id="key" maxlength="128" placeholder="输入密码"></label>
+<label hidden id="again">确认密码<input type="password" autocomplete="new-password" id="repeat" maxlength="128"></label>
+<p id="help">登录后可以在不同设备上查看收藏。</p>
+<button class="filled" id="submit">登录</button></form>
+<p id="status" role="alert"></p>
+<button id="mode">没有账号？注册读者账号</button>
+</main><script src="/login.js"></script></html>

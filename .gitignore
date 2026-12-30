@@ -1,0 +1,14 @@
+dist/
+node_modules/
+.env*
+.dev.vars*
+.openai/
+.wrangler/
+*.sqlite*
+*.db
+*.log
+__pycache__/
+*.pem
+*.key
+*.txt
+*.docx

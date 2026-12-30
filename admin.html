@@ -1,0 +1,15 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>创作室 · 暗页</title><link rel="stylesheet" href="/read.css"><link rel="stylesheet" href="/studio.css">
+<header><div class="brand"><b>暗页</b><span>创 作 室</span></div><nav><a href="/">故事集</a><button id="exit">退出</button></nav></header>
+<main>
+<section id="library"><div class="mast"><h1>作品管理</h1><button id="create" class="filled">新建故事</button></div>
+<p id="stats"></p><div id="recover"></div><div id="rows"></div></section>
+<section id="editor" hidden>
+<div class="bar"><button id="back">全部作品</button><span id="state"></span><button id="versions" class="chip">历史版本</button><button id="save" class="chip">保存草稿</button><button id="preview" class="filled">预览与发布</button></div>
+<p id="notice" role="status"></p>
+<div id="tabs"></div>
+<div id="work"></div>
+</section>
+<p id="error" role="alert"></p></main>
+<dialog id="timeline"><div class="bar"><strong>历史版本</strong><button id="dismiss">关闭</button></div>
+<p class="hint">保留最近 50 份旧草稿和 20 份旧发布稿。恢复只更改草稿。</p>
+<div id="records"></div><div id="inspect"></div><p id="historyError" role="alert"></p></dialog><dialog id="proof"><div class="bar"><button id="close">返回编辑</button><span>仅你可见</span><button id="publish" class="filled" disabled>确认上线</button></div><p id="warning"></p><iframe title="读者视角预览" id="sample"></iframe></dialog><script src="/admin.js"></script></html>

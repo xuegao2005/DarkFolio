@@ -1,0 +1,18 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light dark"><title>暗页 · 故事集</title><link rel="icon" href="data:,"><link rel="stylesheet" href="read.css"></head>
+<body>
+<header><div class="brand"><b>暗页</b><span>悬 疑 故 事 集</span></div><nav aria-label="阅读选项"><a id="home" href="#">故事集</a><button id="font" aria-label="切换字号">字号</button><button id="theme">夜读</button><button id="settings" aria-label="更多阅读选项">更多</button></nav></header>
+<main id="shelf">
+<div class="mast"><div><small>暗页　／　短篇选集</small><h1>故事集</h1></div><span id="count" aria-live="polite"></span></div>
+<div id="account" style="display:flex;flex-wrap:wrap;gap:18px;font-size:15px;color:var(--red);margin-bottom:20px"></div>
+<div id="filters" role="group" aria-label="按标签筛选"></div>
+<div id="books"></div></main>
+<main id="reader" hidden><article id="page" aria-live="polite">
+<div class="intro"><span id="series">短篇悬疑　·　壹</span><h1 id="bookTitle"></h1></div>
+
+<div id="prose"></div><div id="after"></div>
+</article>
+<footer><div class="rail"><div id="progress"></div></div>
+<div class="controls"><button id="prev">←　上页</button><div id="number" role="group" aria-label="直接跳页"></div><button id="next">下页　→</button></div>
+<button id="ask" hidden>追问　／　读后</button><div id="hint"></div></footer></main>
+<dialog id="modal"><div class="dialogtop"><h2 id="title"></h2><button id="close" aria-label="关闭">×</button></div><div id="inside"></div></dialog>
+<script src="/read.js"></script></body></html>
