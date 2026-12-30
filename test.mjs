@@ -17,6 +17,16 @@ assert.equal((await call('/api/story/night')).status,200)
 const login=await call('/api/login',{username:'demo_admin',password:testPassword})
 assert.equal(login.status,200)
 cookie=login.headers.get('set-cookie').split(';')[0]
+const id='2afa2c91-a33e-4d9d-b5d0-810b6519bcb9'
+const story=await (await call('/api/story/'+id)).json()
+assert.deepEqual(story.chapters.map(c=>c.name),['更正','家属灶'])
+assert.equal(story.pages.length,2)
+assert.ok(story.readings.length>=22 && story.essay.length>=11)
+for(const [,refs] of [...story.readings,...story.essay])assert.ok(refs.length && refs.every(i=>story.pages[i]))
+for(const pinned of [true,false]){
+ assert.equal((await call('/api/admin',{id,rev:0,action:'pin',pinned},true)).status,200)
+ assert.equal(!!(await (await call('/api/books')).json())[id].pinned,pinned)
+}
 await call('/api/admin',{id:'night',live:false},true)
 assert.equal((await call('/api/story/night')).status,404)
 assert.equal((await (await call('/api/books')).json()).night,undefined)

@@ -40,12 +40,16 @@ async function list(){
  $('rows').replaceChildren()
  for(const a of all){
   const row=el($('rows'),'div','','line'),text=el(row,'div')
-  el(text,'strong',a.title||'未命名故事')
+  el(text,'strong',(a.pinned?'置顶 · ':'')+(a.title||'未命名故事'))
   el(text,'span',(a.live?'已上线':a.draft?'未上线':'已下线')+(a.draft?'　·　有草稿':'')+(a.updated?'　'+new Date(a.updated).toLocaleString('zh-CN'):''),'hint')
   const tools=el(row,'div','','tools')
   if(a.live)el(tools,'a','查看线上版').href='/#'+a.id
   button(tools,'编辑',()=>run(async()=>edit(await api(null,a.id))))
   button(tools,'预览',()=>run(async()=>{edit(await api(null,a.id));proof()}))
+  if(a.live)button(tools,a.pinned?'取消置顶':'置顶',()=>run(async()=>{
+   if(!a.pinned&&all.some(x=>x.pinned)&&!confirm('替换当前置顶作品？'))return
+   await api({id:a.id,rev:a.rev,action:'pin',pinned:!a.pinned});await list()
+  }))
   if(a.live)button(tools,'下线',()=>run(async()=>{
    if(confirm('下线后，读者将无法重新打开这部作品。确定下线吗？')){
     await api({id:a.id,rev:a.rev,live:false});await list()

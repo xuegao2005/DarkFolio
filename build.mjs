@@ -11,6 +11,7 @@ for(const p of ['login','admin']){
 }
 add('/read.css',read('read.css'),'text/css')
 add('/read.js',read('read.js'))
-const stories=read('examples.js')
+const original=JSON.parse(read('stories/correction.json'))
+const stories=read('examples.js')+'\nlibrary["2afa2c91-a33e-4d9d-b5d0-810b6519bcb9"]='+JSON.stringify({...original,issue:5})+';'
 mkdirSync('dist/server',{recursive:true})
 writeFileSync('dist/server/index.js',stories+'\n;const files='+JSON.stringify(files)+'\n'+read('worker.mjs'))

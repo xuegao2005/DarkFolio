@@ -103,6 +103,8 @@ async function studio(req,url,db,admin,reader,username){
  await db.prepare('CREATE TABLE IF NOT EXISTS publication (id TEXT PRIMARY KEY, live INTEGER NOT NULL, updated TEXT NOT NULL)').run()
  await db.prepare('CREATE TABLE IF NOT EXISTS editions (issue INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT UNIQUE, rev INTEGER, draft TEXT, public TEXT, meta TEXT, live INTEGER, updated TEXT)').run()
  const legacy=(await db.prepare('SELECT id,live FROM publication').all()).results
+ await db.prepare('CREATE TABLE IF NOT EXISTS featured (slot INTEGER PRIMARY KEY, id TEXT NOT NULL)').run()
+ const pinned=(await db.prepare('SELECT id FROM featured WHERE slot=?').bind(1).first())?.id
  const initial=id=>Object.hasOwn(library,id)?library[id]:null
  const on=id=>Boolean(legacy.find(r=>r.id===id)?.live??initial(id))
  const fail=(error,status=400)=>reply({error},status)
@@ -112,8 +114,8 @@ async function studio(req,url,db,admin,reader,username){
   if(req.method==='GET'&&!key){
    const list=new Map(Object.entries(library).map(([id,b])=>[id,{id,title:b.title,live:on(id),draft:false,rev:0,issue:b.issue}]))
    const rows=await db.prepare("SELECT issue,id,rev,live,updated,draft IS NOT NULL AS pending,json_extract(COALESCE(draft,public),'$.title') AS title FROM editions").all()
-   for(const row of rows.results)list.set(row.id,{...row,live:!!row.live,draft:!!row.pending,issue:initial(row.id)?.issue??row.issue+4})
-   return reply([...list.values()].sort((a,b)=>b.issue-a.issue))
+   for(const row of rows.results)list.set(row.id,{...row,live:!!row.live,draft:!!row.pending,issue:initial(row.id)?.issue??row.issue+5})
+   return reply([...list.values()].map(a=>({...a,pinned:a.live&&a.id===pinned})).sort((a,b)=>Number(b.pinned)-Number(a.pinned)||b.issue-a.issue))
   }
   const create=input?.action==='save'&&input.id===null
   if(!create&&(typeof key!=='string'||!/^[-a-z0-9]+$/.test(key)))return fail('无效的作品编号')
@@ -124,7 +126,7 @@ async function studio(req,url,db,admin,reader,username){
   const pub=row?JSON.parse(row.public):initial(id)
   const draft=row?.draft?JSON.parse(row.draft):null
   const live=row?!!row.live:on(id)
-  const issue=initial(id)?.issue??(row?.issue||0)+4
+  const issue=initial(id)?.issue??(row?.issue||0)+5
   if(req.method==='GET')return reply({id,rev,live,draft:!!draft,error:validateBook(draft||pub,true),book:{...(draft||pub),issue}})
   const conflict=()=>fail('其他页面已修改这部作品。请先复制当前修改，再重新打开作品。',409)
   if(!input)return fail('请求无效')
@@ -132,6 +134,12 @@ async function studio(req,url,db,admin,reader,username){
   await db.prepare(`CREATE TABLE IF NOT EXISTS versions(
    id TEXT,rev INTEGER,kind TEXT,stamp TEXT,title TEXT,body TEXT,
    PRIMARY KEY(id,rev,kind))`).run()
+  if(input.action==='pin'){
+   if(!live||!pub||typeof input.pinned!=='boolean')return fail('请先发布作品')
+   if(input.pinned)await db.prepare('INSERT OR REPLACE INTO featured(slot,id) VALUES(1,?)').bind(id).run()
+   else await db.prepare('DELETE FROM featured WHERE id=?').bind(id).run()
+   return reply({id,pinned:input.pinned})
+  }
   if(input.action==='history'){
    const versions=(await db.prepare('SELECT rev,kind,stamp,title FROM versions WHERE id=? ORDER BY rev DESC,kind').bind(id).all()).results
    return reply({versions,publicAvailable:!!(pub&&draft)})
@@ -178,7 +186,7 @@ async function studio(req,url,db,admin,reader,username){
    public=excluded.public,meta=excluded.meta,live=excluded.live,updated=excluded.updated
    WHERE editions.rev=? RETURNING rev,issue`).bind(id,rev+1,json(next),json(published),json(published&&summary(published)),+visible,new Date().toISOString(),rev).first()
   if(!changed)return conflict()
-  return reply({id,rev:changed.rev,live:visible,draft:!!next,...(snapshot?{book:snapshot}:{}),issue:initial(id)?.issue??changed.issue+4})
+  return reply({id,rev:changed.rev,live:visible,draft:!!next,...(snapshot?{book:snapshot}:{}),issue:initial(id)?.issue??changed.issue+5})
  }
  if(!reader&&url.pathname!=='/api/books'){
   const id=url.pathname.slice('/api/story/'.length)
@@ -192,6 +200,7 @@ async function studio(req,url,db,admin,reader,username){
   if(r.live&&r.meta)list[r.id]=JSON.parse(r.meta)
   else delete list[r.id]
  }
+ if(pinned&&list[pinned])list[pinned].pinned=true
  return reader?favorites(req,db,id=>Object.hasOwn(list,id),username):reply(list)
 }
 export default {

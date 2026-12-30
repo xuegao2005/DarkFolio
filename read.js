@@ -248,7 +248,7 @@ const endObserver=new IntersectionObserver(entries=>{
 },{rootMargin:'0px 0px -105px 0px'})
 const keyFor=id=>(preview?'proof:'+proof.rev+':':'darkfolio:')+id+':edition1'
 function readLocal(key){try{return localStorage.getItem(key)}catch{return null}}
-const catalog=Object.keys(library).sort((a,b)=>library[b].issue-library[a].issue)
+const catalog=Object.keys(library).sort((a,b)=>Number(!!library[b].pinned)-Number(!!library[a].pinned)||library[b].issue-library[a].issue)
 let active='全部',account=null
 async function syncFavorites(update){
  const r=await fetch('/api/favorites',{method:update?'POST':'GET',headers:{'Content-Type':'application/json','X-Darkfolio':'1'},body:JSON.stringify(update)})
@@ -285,7 +285,7 @@ function shelf(){
   const link=node(row,'a','');link.href='#'+id
   const line=node(link,'div','','topline')
   const len=a.length??a.pages.reduce((s,p)=>s+p[3].length,0)
-  node(line,'small','NO. '+num(a.issue-1)+'　／　约 '+Math.ceil(len/380)+' 分钟')
+  node(line,'small',(a.pinned?'置顶　·　':'')+'NO. '+num(a.issue-1)+'　／　约 '+Math.ceil(len/380)+' 分钟')
   let progress
   try{progress=JSON.parse(readLocal(keyFor(id)))}catch{}
   const pair=a.tags.includes('双篇')
